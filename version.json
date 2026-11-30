@@ -1,8 +1,8 @@
 {
-  "version": "2.0.1",
+  "version": "2.0.2",
   "date": "30.11.2026",
   "file": "moonloader/qwe_trade.lua",
   "core": "moonloader/qwe_core.dat",
-  "size": 609187,
+  "size": 612739,
   "loader": 3
 }
