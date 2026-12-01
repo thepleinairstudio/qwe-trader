@@ -1,4 +1,4 @@
-script_version('2.0.2')
+script_version('2.1.0')
 -- QWE Trader -- loader (open part).
 -- This file contains NO trader logic. All trader code lives in qwe_core.dat
 -- (LuaJIT bytecode), so it cannot be read or edited by players.
@@ -53,13 +53,19 @@ local function setStatus(code, ver) UPD.code, UPD.ver = code, ver end
 --  * загрузчик обновляет сам себя, если в version.json "loader" больше LOADER_VER.
 -- v3: сначала наш сервер в Москве (зеркало main, синхронизация раз в минуту, без кэша) —
 --     быстрее GitHub из РФ. Сервер недоступен или отдал не то — всё как в v2, через GitHub.
-local LOADER_VER = 3
+-- v4: бета-канал для тестеров. Ядро (модуль QWE Hub) пишет config\qwe_hub\channel.txt = «beta», если у
+--     аккаунта роль «Тестер». Тогда сравниваем версии на ветках beta и main и ставим ту, что новее
+--     (ветки beta нет или она старее — как у всех, main). Зеркало беты: upd.thepleinair.space/<репо>-beta/.
+local LOADER_VER = 4
 
 local dls = require('moonloader').download_status or {}
 local ST_DATA = dls.STATUS_ENDDOWNLOADDATA or 6
 local ST_END  = dls.STATUSEX_ENDDOWNLOAD
 local RAW_MAIN = 'https://raw.githubusercontent.com/' .. REPO .. '/main/'
 local MIRROR = 'https://upd.thepleinair.space/' .. REPO:match('[^/]+$') .. '/'
+-- адреса по ветке: main — как раньше, beta — своя ветка и своя папка на сервере
+local function rawOf(b) return b == 'beta' and ('https://raw.githubusercontent.com/' .. REPO .. '/beta/') or RAW_MAIN end
+local function mirrorOf(b) return b == 'beta' and ('https://upd.thepleinair.space/' .. REPO:match('[^/]+$') .. '-beta/') or MIRROR end
 -- свои временные файлы: опоздавшая закачка с зеркала не попадёт в файл закачки с GitHub
 local MTMPJ, MTMPD = TMPJ .. '.m', TMPD .. '.m'
 -- Скачивания в MoonLoader идут по одному: недоступный сервер держит очередь ~40 с. Неудачу помним
@@ -76,6 +82,8 @@ local function mirrorMark(ok)
 	pcall(function() if not doesDirectoryExist(MDIR) then createDirectory(MDIR) end end)
 	writeFile(MFILE, (ok and 'ok ' or 'bad ') .. os.time())
 end
+-- бета-канал: файл пишет ядро по роли «Тестер» из бота QWE Hub
+local function betaOn() return ((readFile(MDIR .. MSEP .. 'channel.txt') or ''):match('^%s*(%a+)')) == 'beta' end
 
 -- скачать и дождаться (только внутри потока). Вернёт содержимое или nil.
 local function fetch(url, path, sec)
@@ -105,8 +113,8 @@ local function parseJson(s)
 end
 
 -- адрес файлов на свежем коммите main (или nil, если API недоступен)
-local function freshBase()
-	local s = fetch('https://api.github.com/repos/' .. REPO .. '/commits/main?t=' .. os.time(), TMPJ, 20)
+local function freshBase(b)
+	local s = fetch('https://api.github.com/repos/' .. REPO .. '/commits/' .. (b or 'main') .. '?t=' .. os.time(), TMPJ, 20)
 	local sha = s and s:match('^%s*{%s*"sha"%s*:%s*"(%x+)"')
 	if sha and #sha == 40 then return 'https://raw.githubusercontent.com/' .. REPO .. '/' .. sha .. '/' end
 	return nil
@@ -151,7 +159,8 @@ local function installCore(bc, j, curVer)
 end
 
 -- проверка через наш сервер. false — сервер не помог, идём на GitHub
-local function mirrorCheck(curVer)
+local function mirrorCheck(curVer, B)
+	local MIRROR = mirrorOf(B)
 	-- галочка «Резервная ссылка (РФ)» в Настройках снята — ядро ставит UPD.mirror = false
 	if UPD.mirror == false or mirrorBad() then return false end
 	local j = parseJson(fetch(MIRROR .. 'version.json?t=' .. os.time(), MTMPJ, 12))
@@ -179,13 +188,33 @@ local function mirrorCheck(curVer)
 	return installCore(bc, j, curVer)
 end
 
+-- версия на ветке b (сначала наш сервер, потом GitHub) — только чтобы выбрать ветку
+local function peekVer(b)
+	local j
+	if UPD.mirror ~= false and not mirrorBad() then j = parseJson(fetch(mirrorOf(b) .. 'version.json?t=' .. os.time(), MTMPJ, 12)) end
+	if not j or not j.version then j = parseJson(fetch(rawOf(b) .. 'version.json?t=' .. os.time(), TMPJ, 20)) end
+	return j and j.version and tostring(j.version) or nil
+end
+-- тестер: бета, если она новее main
+local function pickBranch()
+	if not betaOn() then return 'main' end
+	local vb = peekVer('beta')
+	if not vb then return 'main' end
+	local vm = peekVer('main')
+	if not vm or verNum(vb) > verNum(vm) then return 'beta' end
+	return 'main'
+end
+
 local function runCheck(manual, curVer)
-	local m = mirrorCheck(curVer)
+	local B = pickBranch()
+	UPD.channel = B
+	local RAW_MAIN = rawOf(B)
+	local m = mirrorCheck(curVer, B)
 	if m ~= false then return m end
 	local j = parseJson(fetch(RAW_MAIN .. 'version.json?t=' .. os.time(), TMPJ))
 	if not j or not j.version then
 		-- raw недоступен — пробуем через свежий коммит
-		local base = freshBase()
+		local base = freshBase(B)
 		j = base and parseJson(fetch(base .. 'version.json?t=' .. os.time(), TMPJ))
 		if not j or not j.version then setStatus('neterr', curVer); return end
 	end
@@ -198,7 +227,7 @@ local function runCheck(manual, curVer)
 	end
 
 	-- version.json с main мог прийти из кэша: берём пару version.json + ядро с одного свежего коммита
-	local base = freshBase()
+	local base = freshBase(B)
 	if base then
 		local j2 = parseJson(fetch(base .. 'version.json?t=' .. os.time(), TMPJ))
 		if j2 and j2.version then
