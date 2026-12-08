@@ -1,4 +1,4 @@
-script_version('2.1.9')
+script_version('2.1.10')
 -- QWE Trader -- loader (open part).
 -- This file contains NO trader logic. All trader code lives in qwe_core.dat
 -- (LuaJIT bytecode), so it cannot be read or edited by players.
