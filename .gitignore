@@ -12,3 +12,10 @@ stats-worker/
 .secrets/
 bak/
 promo/
+PODPISKI.md
+preview-*/
+tools/stand/
+tools/build.sh
+tools/build_loader.sh
+tools/build_qval.py
+moonloader/resource/
