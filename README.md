@@ -1,11 +1,11 @@
-# QWE Trader by Molly Paradise 3.1.0 — учёт перепродажи (Arizona RP, MoonLoader)
+# QWE Trader by Molly Paradise 3.1.1 — учёт перепродажи (Arizona RP, MoonLoader)
 
 > **Как устроено.** Автообновление вынесено в отдельный небольшой файл-загрузчик `qwe_trade.lua`, а весь код скрипта — в защищённом файле ядра `qwe_core.dat` (скомпилированный байт-код LuaJIT). Загрузчик проверяет версию и сам обновляет ядро с GitHub.
 
 ## Установка
 Нужны: MoonLoader, SAMPFUNCS, **mimgui**, **encoding**.
 
-1. Скачайте архив **qwe-trader-3.1.0.zip** со страницы [Releases](https://github.com/thepleinairstudio/qwe-trader/releases/latest) (или зелёная кнопка Code → Download ZIP).
+1. Скачайте архив **qwe-trader-3.1.1.zip** со страницы [Releases](https://github.com/thepleinairstudio/qwe-trader/releases/latest) (или зелёная кнопка Code → Download ZIP).
 2. Скопируйте содержимое папки `moonloader` из архива в папку `moonloader` игры:
    - `moonloader/qwe_trade.lua` — загрузчик (запуск и автообновление);
    - `moonloader/qwe_core.dat` — ядро скрипта (защищённый байт-код, вся логика);

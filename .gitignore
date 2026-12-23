@@ -18,4 +18,5 @@ tools/stand/
 tools/build.sh
 tools/build_loader.sh
 tools/build_qval.py
+tools/build_web.py
 moonloader/resource/
