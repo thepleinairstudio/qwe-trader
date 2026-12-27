@@ -1,4 +1,4 @@
-# Транспорт Arizona (типы 2, 68)
+# Транспорт Arizona
 533=Infernus
 534=Дюна
 535=Туризмо
@@ -981,3 +981,40 @@
 10491=Camaro ZL1 1LE
 10852=F-16 Spyder
 10853=Bodo
+10899=Zeekr 9X
+10914=RS6 AVANT
+10915=Lexus IS F
+10926=Lada Samara Mansory
+10927=Range Rover Mansory
+10928=Brabus Crawler
+10929=Czinger 21C
+10930=Venom GT Hennessey
+10931=Chevrolet Corvette CX Concept
+10932=Запечатанный сертификат Opel GSE 27FE
+10933=Genesis Magma GT3 Concept
+10934=Mercedes-Benz Vision Iconic
+11285=Red Blizzard
+11286=Летающий Урал
+11287=Буран-печь RC
+11288=Phantom 6x6
+11289=Ледяной змей
+11290=Frosthover
+11292=Manifesto
+11293=Granturismo [SECRET]
+11295=Yangwang U9
+11296=GSE 27FE Lime Glitch
+11297=GSE 27FE Scarlet 16
+11298=GSE 27FE Blue Circuit
+11299=GSE 27FE Graphite 4
+11300=GSE 27FE Night Trace
+11301=GSE 27FE Indigo Slate
+11302=GSE 27FE Orange Apex
+11303=GSE 27FE Green Strike
+11304=GSE 27FE Silver R26
+11305=GSE 27FE Teal Edge
+11306=GSE 27FE Midnight Bull
+11307=GSE 27FE Chrome 2
+11308=GSE 27FE Mono Grid
+11309=GSE 27FE Hot Lap 4
+11310=GSE 27FE KFC
+11311=GSE 27FE McDonalds
